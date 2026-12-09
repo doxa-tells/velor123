@@ -2532,143 +2532,157 @@ section { padding: clamp(60px, 9vw, 140px) 0; position: relative; }
 </style>
 <style>
 /* ============================================
-   VELOR CERTIFICATE — A4 landscape, scales with container (cqw)
+   VELOR CERTIFICATE v2 — A4 landscape, scales with container (cqw)
    ============================================ */
+@font-face { font-family: 'Great Vibes'; src: url('assets/GreatVibes-latin.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Great Vibes'; src: url('assets/GreatVibes-cyrillic.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Great Vibes'; src: url('assets/GreatVibes-cyrillic-ext.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+
+@font-face { font-family: 'Gilroy Light'; src: url('assets/Gilroy-Light.otf') format('opentype'); font-weight: 300; font-display: swap; }
 .vc-box { container-type: inline-size; width: 100%; }
 .vc {
   --vc-navy: #132647;
   --vc-navy-deep: #07122B;
   --vc-gold: #D0AD6A;
   --vc-gold-deep: #A9824A;
-  --vc-beige: #EDE6DA;
-  --vc-paper: #F8F4EC;
-  --vc-ink: #132647;
-  --vc-muted: #6B6A72;
-  --vc-foil: linear-gradient(100deg, #9C7338 0%, #E9CF94 22%, #C9A35E 45%, #F3E2B5 62%, #B8904F 82%, #8A6430 100%);
-  position: relative;
-  width: 100cqw;
-  aspect-ratio: 297 / 210;
-  overflow: hidden;
-  background: var(--vc-navy-deep);
-  color: var(--vc-ink);
+  --vc-paper: #FBF9F4;
+  --vc-text: #3A4150;
+  --vc-muted: #7C808B;
+  --vc-foil: linear-gradient(90deg, #8A6430 0%, #E9CF94 25%, #C9A35E 50%, #F3E2B5 70%, #A9824A 100%);
+  position: relative; width: 100cqw; aspect-ratio: 297 / 210; overflow: hidden;
+  background: var(--vc-paper); color: var(--vc-navy);
   font-family: 'Gilroy', 'Helvetica Neue', Arial, sans-serif;
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
-  user-select: text;
 }
-/* Navy outer band with brand V-pattern */
-.vc::before {
+
+/* ---------- Верхняя брендовая шапка ---------- */
+.vc-band {
+  position: absolute; left: 0; right: 0; top: 0; height: 25.5cqw; overflow: hidden;
+  background: #0B1A3A url('assets/cert-band.jpg') center 40% / cover no-repeat;
+}
+.vc-band::before {
   content: ""; position: absolute; inset: 0;
   background:
-    radial-gradient(120% 90% at 50% 40%, #183058 0%, #0B1A3A 55%, #050E22 100%);
+    linear-gradient(90deg, rgba(5,14,34,.96) 0%, rgba(10,26,58,.86) 38%, rgba(19,38,71,.55) 68%, rgba(5,14,34,.85) 100%),
+    radial-gradient(60% 120% at 78% 0%, rgba(208,173,106,.10), transparent 60%);
 }
-.vc-pattern { position: absolute; inset: 0; opacity: .11; }
-.vc-pattern svg { width: 100%; height: 100%; display: block; }
-
-/* Paper sheet */
-.vc-paper {
-  position: absolute; inset: 2.6cqw;
-  background:
-    radial-gradient(90% 80% at 50% 42%, #FCFAF5 0%, var(--vc-paper) 55%, #EFE7D8 100%);
-  box-shadow: 0 0 0 .12cqw rgba(208,173,106,.9), 0 .4cqw 1.6cqw rgba(0,0,0,.35);
+.vc-band-pattern { position: absolute; inset: 0; opacity: .5; }
+.vc-band-pattern svg { width: 100%; height: 100%; display: block; }
+.vc-band::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .32cqw; background: var(--vc-foil);
 }
-/* Gold double frame on the paper */
-.vc-frame { position: absolute; inset: 1.15cqw; border: .1cqw solid var(--vc-gold); pointer-events: none; }
-.vc-frame::after { content: ""; position: absolute; inset: .45cqw; border: .05cqw solid rgba(169,130,74,.55); }
-.vc-corner { position: absolute; width: 4.2cqw; height: 4.2cqw; pointer-events: none; }
-.vc-corner svg { width: 100%; height: 100%; display: block; }
-.vc-corner.tl { top: .55cqw; left: .55cqw; }
-.vc-corner.tr { top: .55cqw; right: .55cqw; transform: scaleX(-1); }
-.vc-corner.bl { bottom: .55cqw; left: .55cqw; transform: scaleY(-1); }
-.vc-corner.br { bottom: .55cqw; right: .55cqw; transform: scale(-1,-1); }
-
-/* Big watermark shield */
-.vc-watermark {
-  position: absolute; left: 50%; top: 51%; width: 30cqw; transform: translate(-50%,-50%);
-  opacity: .045; filter: grayscale(1) contrast(1.2); pointer-events: none;
+.vc-head { position: absolute; left: 7cqw; top: 50%; transform: translateY(-50%); }
+.vc-eyebrow {
+  display: flex; align-items: center; gap: 1cqw;
+  font-family: 'Cinzel Local', 'Cinzel', Georgia, serif; font-size: .95cqw; letter-spacing: .32em;
+  color: var(--vc-gold); text-transform: uppercase; margin-bottom: 1.4cqw;
 }
-
-.vc-content {
-  position: absolute; inset: 3.2cqw 5.4cqw 3.1cqw;
-  display: flex; flex-direction: column; align-items: center; text-align: center;
+.vc-eyebrow::before { content: ""; width: 3.2cqw; height: .08cqw; background: var(--vc-gold); }
+/* Партнёры в шапке: SSD + Swiss-SASEM */
+.vc-partners { display: flex; align-items: center; gap: 1.8cqw; margin-bottom: 1.6cqw; }
+.vc-partners-sep { width: .08cqw; height: 3.2cqw; background: rgba(255,255,255,.35); }
+.vc-ssd { display: flex; align-items: center; gap: .7cqw; }
+.vc-ssd-mark {
+  display: inline-block; background: #fff; color: var(--vc-navy); border-radius: .45cqw;
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 1.8cqw; letter-spacing: .04em; line-height: 1;
+  padding: .5cqw .75cqw .45cqw;
 }
-.vc-logo { height: 10.6cqw; width: auto; display: block; margin-top: .2cqw; }
+.vc-ssd-text {
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: .76cqw; line-height: 1.18;
+  letter-spacing: .06em; text-transform: uppercase; color: #fff;
+  border-left: .07cqw solid rgba(255,255,255,.55); padding-left: .6cqw;
+}
+.vc-swiss { display: flex; align-items: center; gap: .65cqw; }
+.vc-swiss-flag { width: 2.6cqw; height: 2.6cqw; display: block; flex-shrink: 0; }
+.vc-swiss-text { display: flex; flex-direction: column; line-height: 1; color: #fff; }
+.vc-swiss-text b { font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 1.55cqw; letter-spacing: .03em; }
+.vc-swiss-text small { margin-top: .3cqw; font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: .62cqw; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
 .vc-title {
-  margin-top: 1.5cqw;
-  font-family: 'Cinzel Local', 'Cinzel', Georgia, serif; font-weight: 600;
-  font-size: 4.6cqw; line-height: 1; letter-spacing: .2em; padding-left: .2em; text-transform: uppercase;
-  color: var(--vc-navy);
+  font-family: 'Gilroy', 'Helvetica Neue', Arial, sans-serif; font-weight: 700;
+  font-size: 6.4cqw; line-height: .95; letter-spacing: .015em; color: #fff; text-transform: uppercase;
 }
 .vc-sub {
-  display: flex; align-items: center; gap: 1.2cqw; margin-top: 1cqw;
-  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: .98cqw;
-  letter-spacing: .42em; text-transform: uppercase; color: var(--vc-gold-deep);
+  margin-top: .9cqw; font-family: 'Gilroy Light', 'Gilroy', sans-serif; font-weight: 300;
+  font-size: 2.15cqw; letter-spacing: .07em; color: #fff; text-transform: uppercase;
 }
-.vc-sub i { display: block; width: 7cqw; height: .09cqw; background: linear-gradient(90deg, transparent, var(--vc-gold)); }
-.vc-sub i:last-child { background: linear-gradient(90deg, var(--vc-gold), transparent); }
-.vc-sub span { padding-left: .42em; }
-.vc-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding-bottom: .6cqw; }
-.vc-lead { margin-top: 0; font-size: 1.12cqw; font-weight: 300; color: var(--vc-muted); letter-spacing: .04em; }
-.vc-name {
-  margin-top: .8cqw;
-  font-family: 'Cinzel Local', 'Cinzel', Georgia, serif; font-weight: 500;
-  font-size: 3.55cqw; line-height: 1.12; letter-spacing: .04em; color: var(--vc-navy);
-  max-width: 78cqw;
-}
-.vc-rule { width: 44cqw; height: .11cqw; margin: 1.05cqw auto 0; background: var(--vc-foil); position: relative; }
-.vc-rule::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: .62cqw; height: .62cqw;
-  background: var(--vc-gold); transform: translate(-50%,-50%) rotate(45deg);
-  box-shadow: 0 0 0 .22cqw var(--vc-paper);
-}
-.vc-action { margin-top: 1.25cqw; font-size: 1.12cqw; font-weight: 300; color: var(--vc-muted); letter-spacing: .04em; }
-.vc-course {
-  margin-top: .55cqw; max-width: 70cqw;
-  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 2.15cqw; line-height: 1.22;
-  color: var(--vc-navy); letter-spacing: .01em;
-}
-.vc-meta {
-  margin-top: .9cqw; display: flex; gap: 1.6cqw; justify-content: center; flex-wrap: wrap;
-  font-size: .95cqw; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--vc-gold-deep);
-}
-.vc-meta b { color: var(--vc-navy); font-weight: 700; }
-.vc-meta .dot { color: var(--vc-gold); }
+/* диагональная штриховка и точка, как в референсе */
+.vc-hatch { position: absolute; right: 2.2cqw; bottom: 1.6cqw; width: 3.4cqw; height: 3.4cqw;
+  background: repeating-linear-gradient(135deg, rgba(208,173,106,.55) 0 .12cqw, transparent .12cqw .7cqw); opacity: .7;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.vc-dot { position: absolute; right: 27cqw; top: 11cqw; width: .75cqw; height: .75cqw; border-radius: 50%; background: rgba(208,173,106,.35); }
+.vc-ring { position: absolute; left: 38cqw; top: 3.2cqw; width: 1.5cqw; height: 1.5cqw; border-radius: 50%; border: .1cqw solid rgba(208,173,106,.35); }
 
-/* Bottom row */
+/* ---------- Лента с логотипом ---------- */
+.vc-ribbon {
+  position: absolute; right: 8.5cqw; top: 0; width: 12.6cqw; height: 29.5cqw; z-index: 3;
+  filter: drop-shadow(0 .5cqw .8cqw rgba(5,14,34,.45));
+}
+.vc-ribbon-inner {
+  position: absolute; inset: 0; background: var(--vc-foil);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+}
+.vc-ribbon-inner::before {
+  content: ""; position: absolute; left: .42cqw; right: .42cqw; top: 0; bottom: .75cqw;
+  background: linear-gradient(180deg, #1D3866 0%, #132647 55%, #0D1C3A 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+}
+.vc-ribbon-logo { position: absolute; left: 50%; top: 4.2cqw; width: 7.2cqw; transform: translateX(-50%); }
+.vc-ribbon-text {
+  position: absolute; left: 0; right: 0; top: 16.3cqw; text-align: center;
+  font-family: 'Cinzel Local', 'Cinzel', Georgia, serif; font-weight: 600; font-size: 1.25cqw; letter-spacing: .26em; padding-left: .26em;
+  background: var(--vc-foil); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.vc-ribbon-text small { display: block; margin-top: .5cqw; font-size: .7cqw; letter-spacing: .3em; font-weight: 400; }
+
+/* ---------- Тело ---------- */
+.vc-watermark {
+  position: absolute; left: 50%; top: 59%; width: 17cqw; transform: translate(-50%,-50%);
+  opacity: .06; filter: grayscale(1); pointer-events: none;
+}
+.vc-body {
+  position: absolute; left: 9cqw; right: 9cqw; top: 31.8cqw; text-align: center;
+}
+.vc-lead { font-size: 1.1cqw; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--vc-gold-deep); padding-left: .3em; }
+.vc-name {
+  margin-top: 1cqw; font-family: 'Great Vibes', 'Snell Roundhand', 'Brush Script MT', cursive;
+  font-size: 6.2cqw; line-height: 1.2; color: var(--vc-navy); font-weight: 400; word-spacing: .28em;
+}
+.vc-rule { width: 40cqw; height: .1cqw; margin: .7cqw auto 0; background: linear-gradient(90deg, transparent, var(--vc-gold) 20%, var(--vc-gold) 80%, transparent); }
+.vc-text {
+  margin: 1.6cqw auto 0; max-width: 66cqw;
+  font-family: 'Gilroy Light', 'Gilroy', sans-serif;
+  font-size: 1.55cqw; line-height: 1.6; font-weight: 300; color: var(--vc-text); letter-spacing: .01em;
+}
+.vc-text b { font-family: 'Gilroy', sans-serif; font-weight: 700; color: var(--vc-navy); }
+.vc-course { display: block; margin-top: .35cqw; font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 1.85cqw; line-height: 1.3; color: var(--vc-navy); }
+.vc-extra { display: block; margin-top: .3cqw; }
+
+/* ---------- Низ ---------- */
 .vc-bottom {
-  margin-top: 0; width: 100%;
+  position: absolute; left: 7cqw; right: 7cqw; bottom: 4cqw;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 2cqw;
 }
-.vc-sign { text-align: left; padding-bottom: .4cqw; }
-.vc-sign-line { width: 19cqw; height: 4cqw; border-bottom: .08cqw solid var(--vc-navy); position: relative; }
-.vc-sign-name { margin-top: .6cqw; font-weight: 700; font-size: 1.02cqw; color: var(--vc-navy); letter-spacing: .06em; }
-.vc-sign-role { margin-top: .2cqw; font-size: .82cqw; color: var(--vc-muted); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; opacity: .8; }
-
-.vc-seal { width: 11.2cqw; height: 11.2cqw; margin-bottom: -.4cqw; filter: drop-shadow(0 .25cqw .35cqw rgba(19,38,71,.28)); }
-.vc-seal svg { width: 100%; height: 100%; display: block; }
-
-.vc-verify { display: flex; justify-content: flex-end; align-items: flex-end; gap: 1.1cqw; text-align: right; padding-bottom: .4cqw; }
-.vc-verify-text { font-size: .8cqw; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--vc-muted); line-height: 1.7; }
-.vc-verify-text b { display: block; color: var(--vc-navy); font-size: 1.05cqw; letter-spacing: .1em; }
+.vc-sign { text-align: center; justify-self: start; width: 21cqw; }
+.vc-sign-space { height: 4.2cqw; }
+.vc-sign-line { height: .09cqw; background: var(--vc-navy); opacity: .55; }
+.vc-sign-name { margin-top: .7cqw; font-weight: 700; font-size: 1.12cqw; color: var(--vc-navy); letter-spacing: .02em; }
+.vc-sign-role { margin-top: .25cqw; font-size: .78cqw; color: var(--vc-muted); letter-spacing: .2em; text-transform: uppercase; font-weight: 700; }
+.vc-center { text-align: center; }
+.vc-center img { height: 9.4cqw; width: auto; display: block; margin: 0 auto; }
+.vc-partner { margin-top: .5cqw; font-size: .62cqw; letter-spacing: .28em; text-transform: uppercase; color: var(--vc-muted); font-weight: 700; }
+.vc-verify { justify-self: end; display: flex; align-items: flex-end; gap: 1.2cqw; }
+.vc-verify-text { text-align: right; font-size: .76cqw; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; color: var(--vc-muted); line-height: 1.75; }
+.vc-verify-text b { display: block; color: var(--vc-navy); font-size: 1.15cqw; letter-spacing: .08em; }
 .vc-verify-text .gold { color: var(--vc-gold-deep); }
-.vc-qr {
-  width: 7.4cqw; height: 7.4cqw; padding: .5cqw; background: #fff; position: relative;
-  box-shadow: 0 0 0 .08cqw rgba(169,130,74,.6);
-}
+.vc-qr { width: 7.2cqw; height: 7.2cqw; padding: .45cqw; background: #fff; border: .08cqw solid rgba(169,130,74,.5); }
 .vc-qr svg { width: 100%; height: 100%; display: block; }
-.vc-qr::before, .vc-qr::after { content: ""; position: absolute; width: 1.3cqw; height: 1.3cqw; border: .14cqw solid var(--vc-gold); }
-.vc-qr::before { top: -.5cqw; left: -.5cqw; border-right: 0; border-bottom: 0; }
-.vc-qr::after { bottom: -.5cqw; right: -.5cqw; border-left: 0; border-top: 0; }
 
-.vc-foot {
-  position: absolute; left: 0; right: 0; bottom: .78cqw; z-index: 2; text-align: center;
-  font-size: .72cqw; letter-spacing: .38em; text-transform: uppercase; font-weight: 700; color: var(--vc-gold);
-}
 .vc-revoked {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(-14deg);
-  border: .4cqw solid #B3261E; color: #B3261E; padding: .8cqw 3cqw;
-  font-family: 'Cinzel Local', Georgia, serif; font-weight: 600; font-size: 4.5cqw; letter-spacing: .15em;
-  background: rgba(248,244,236,.6); z-index: 5;
+  position: absolute; left: 50%; top: 56%; transform: translate(-50%,-50%) rotate(-12deg); z-index: 6;
+  border: .4cqw solid #B3261E; color: #B3261E; padding: .8cqw 3cqw; background: rgba(251,249,244,.7);
+  font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 4.2cqw; letter-spacing: .12em; text-transform: uppercase;
 }
+html[lang="kk"] .vc b { font-weight: 700 !important; }
 
 @media print {
   @page { size: A4 landscape; margin: 0; }
@@ -2676,9 +2690,8 @@ section { padding: clamp(60px, 9vw, 140px) 0; position: relative; }
   body.vc-printing .vc-print-target, body.vc-printing .vc-print-target * { visibility: visible !important; }
   body.vc-printing .vc-print-target {
     position: fixed !important; left: 0; top: 0; width: 297mm !important; height: 210mm; margin: 0 !important; z-index: 99999;
-    transform: none !important;
+    transform: none !important; box-shadow: none !important;
   }
-  body.vc-printing .vc-print-target .vc { box-shadow: none !important; }
   body.vc-printing-bulk > *:not(#vcBulk) { display: none !important; }
   body.vc-printing-bulk #vcBulk { display: block !important; }
   body.vc-printing-bulk .vc-page { width: 297mm; height: 210mm; overflow: hidden; break-after: page; page-break-after: always; }
@@ -3809,7 +3822,7 @@ const CERT_KINDS = {
   completion:    { title: 'Сертификат', sub: 'об окончании курса',          en: 'Certificate of Completion',
                    f: 'успешно завершила обучение по программе', m: 'успешно завершил обучение по программе' },
   qualification: { title: 'Сертификат', sub: 'о повышении квалификации',    en: 'Certificate of Professional Development',
-                   f: 'успешно прошла курс повышения квалификации', m: 'успешно прошёл курс повышения квалификации' },
+                   f: 'успешно прошла курс повышения квалификации по программе', m: 'успешно прошёл курс повышения квалификации по программе' },
   participation: { title: 'Сертификат', sub: 'об участии',                  en: 'Certificate of Participation',
                    f: 'приняла участие в программе', m: 'принял участие в программе' }
 };
@@ -3856,15 +3869,22 @@ function certQrSvg(text) {
 }
 
 function certPatternSvg() {
-  // фирменный паттерн: ряды «V» как в гайдлайне
-  return `<svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 297 210">
+  // фирменный паттерн «V ◆ V ◆» из гайдлайна, плавно исчезает вправо
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 76" preserveAspectRatio="xMidYMid slice">
     <defs>
-      <pattern id="vcV" width="11" height="11" patternUnits="userSpaceOnUse">
-        <path d="M2.2 2.6 L5.5 8.6 L8.8 2.6" fill="none" stroke="#D0AD6A" stroke-width=".55"/>
-        <path d="M4.2 2.6 L5.5 5.1 L6.8 2.6" fill="none" stroke="#D0AD6A" stroke-width=".3"/>
+      <pattern id="vcVp" width="12" height="9" patternUnits="userSpaceOnUse">
+        <text x="0.6" y="7.2" font-family="Cinzel Local, Cinzel, Georgia, serif" font-size="7.4" fill="#D0AD6A">V</text>
+        <path d="M9.4 2.4 l1.2 2.1 l-1.2 2.1 l-1.2 -2.1 z" fill="#D0AD6A"/>
       </pattern>
+      <linearGradient id="vcVf" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity=".30"/>
+        <stop offset=".45" stop-color="#fff" stop-opacity=".08"/>
+        <stop offset=".75" stop-color="#fff" stop-opacity=".02"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".14"/>
+      </linearGradient>
+      <mask id="vcVm"><rect width="297" height="76" fill="url(#vcVf)"/></mask>
     </defs>
-    <rect width="297" height="210" fill="url(#vcV)"/>
+    <rect width="297" height="76" fill="url(#vcVp)" mask="url(#vcVm)"/>
   </svg>`;
 }
 
@@ -3911,52 +3931,68 @@ function certHTML(c, opts = {}) {
   const k = CERT_KINDS[c.kind] || CERT_KINDS.completion;
   const g = c.gender || guessGender(c.full_name);
   const issued = c.issued_on || new Date().toISOString().slice(0, 10);
-  const year = new Date(issued).getFullYear() || new Date().getFullYear();
   const id = c.id || 'VLR-0000-XXXXXX';
-  const meta = [];
-  if (c.hours) meta.push(`<span>Объём <b>${certEsc(c.hours)} ак. ч.</b></span>`);
-  if (c.period) meta.push(`<span>Период <b>${certEsc(c.period)}</b></span>`);
+  let text = `${certEsc(g === 'm' ? k.m : k.f)}<span class="vc-course">«${certEsc(c.course || 'Название программы')}»</span>`;
+  const extra = [];
+  if (c.hours) extra.push(`в объёме <b>${certEsc(c.hours)} академических часов</b>`);
+  if (c.period) extra.push(`в период <b>${certEsc(c.period)}</b>`);
+  if (extra.length) text += `<span class="vc-extra">${extra.join(' ')}</span>`;
   return `
   <div class="vc" data-cert-id="${certEsc(id)}">
-    <div class="vc-pattern">${certPatternSvg()}</div>
-    <div class="vc-paper">
-      <div class="vc-frame"></div>
-      <div class="vc-corner tl">${certCornerSvg()}</div><div class="vc-corner tr">${certCornerSvg()}</div>
-      <div class="vc-corner bl">${certCornerSvg()}</div><div class="vc-corner br">${certCornerSvg()}</div>
-      <img class="vc-watermark" src="assets/logo-shield.png" alt="" />
-      <div class="vc-content">
-        <img class="vc-logo" src="assets/logo-mark.png" alt="VELOR Academy of Hospitality & Service" />
+    <div class="vc-band">
+      <div class="vc-band-pattern">${certPatternSvg()}</div>
+      <span class="vc-ring"></span><span class="vc-dot"></span><span class="vc-hatch"></span>
+      <div class="vc-head">
+        <div class="vc-partners">
+          <div class="vc-ssd">
+            <span class="vc-ssd-mark">SSD</span>
+            <span class="vc-ssd-text">Smart<br/>Strategies and<br/>Development</span>
+          </div>
+          <span class="vc-partners-sep"></span>
+          <div class="vc-swiss">
+            <svg class="vc-swiss-flag" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-label="Switzerland">
+              <circle cx="16" cy="16" r="16" fill="#DA291C"/>
+              <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" fill="#fff"/>
+            </svg>
+            <span class="vc-swiss-text"><b>SWISS-SASEM</b><small>Business School · Switzerland</small></span>
+          </div>
+        </div>
         <div class="vc-title">${certEsc(k.title)}</div>
-        <div class="vc-sub"><i></i><span>${certEsc(k.sub)}</span><i></i></div>
-        <div class="vc-mid">
-        <div class="vc-lead">Настоящий сертификат подтверждает, что</div>
-        <div class="vc-name">${certEsc(c.full_name || 'Фамилия Имя Отчество')}</div>
-        <div class="vc-rule"></div>
-        <div class="vc-action">${certEsc(g === 'm' ? k.m : k.f)}</div>
-        <div class="vc-course">«${certEsc(c.course || 'Название программы')}»</div>
-        ${meta.length ? `<div class="vc-meta">${meta.join('<span class="dot">✦</span>')}</div>` : ''}
-        </div>
-        <div class="vc-bottom">
-          <div class="vc-sign">
-            <div class="vc-sign-line"></div>
-            <div class="vc-sign-name">О. Иксанова</div>
-            <div class="vc-sign-role">Директор VELOR Academy</div>
-          </div>
-          <div class="vc-seal">${certSealSvg(year)}</div>
-          <div class="vc-verify">
-            <div class="vc-verify-text">
-              <span class="gold">Сертификат №</span>
-              <b>${certEsc(id)}</b>
-              Выдан ${certDate(issued)}<br/>
-              <span class="gold">velor.academy · проверка по QR</span>
-            </div>
-            <div class="vc-qr">${certQrSvg(certUrl(id))}</div>
-          </div>
-        </div>
+        <div class="vc-sub">${certEsc(k.sub)}</div>
       </div>
-      ${c.status === 'revoked' ? '<div class="vc-revoked">Аннулирован</div>' : ''}
     </div>
-    <div class="vc-foot">In partnership with Swiss-SASEM Business School · Switzerland</div>
+    <div class="vc-ribbon"><div class="vc-ribbon-inner"></div>
+      <img class="vc-ribbon-logo" src="assets/logo-shield.png" alt="VELOR" />
+      <div class="vc-ribbon-text">VELOR<small>ASTANA</small></div>
+    </div>
+    <img class="vc-watermark" src="assets/logo-shield.png" alt="" />
+    <div class="vc-body">
+      <div class="vc-lead">Настоящий сертификат подтверждает, что</div>
+      <div class="vc-name">${certEsc(c.full_name || 'Фамилия Имя')}</div>
+      <div class="vc-rule"></div>
+      <div class="vc-text">${text}</div>
+    </div>
+    <div class="vc-bottom">
+      <div class="vc-sign">
+        <div class="vc-sign-space"></div>
+        <div class="vc-sign-line"></div>
+        <div class="vc-sign-name">Ольга Иксанова</div>
+        <div class="vc-sign-role">Директор VELOR Academy</div>
+      </div>
+      <div class="vc-center">
+        <img src="assets/logo-mark.png" alt="VELOR Academy of Hospitality & Service" />
+      </div>
+      <div class="vc-verify">
+        <div class="vc-verify-text">
+          <span class="gold">Сертификат №</span>
+          <b>${certEsc(id)}</b>
+          Выдан ${certDate(issued)}<br/>
+          <span class="gold">Проверка по QR</span>
+        </div>
+        <div class="vc-qr">${certQrSvg(certUrl(id))}</div>
+      </div>
+    </div>
+    ${c.status === 'revoked' ? '<div class="vc-revoked">Аннулирован</div>' : ''}
   </div>`;
 }
 
