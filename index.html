@@ -2558,15 +2558,10 @@ section { padding: clamp(60px, 9vw, 140px) 0; position: relative; }
 /* ---------- Верхняя брендовая шапка ---------- */
 .vc-band {
   position: absolute; left: 0; right: 0; top: 0; height: 25.5cqw; overflow: hidden;
-  background: #0B1A3A url('assets/cert-band.jpg') center 40% / cover no-repeat;
+  /* фирменный тёмно-синий фон из гайдлайна: светлее слева, глубже справа */
+  background: linear-gradient(90deg, #132647 0%, #0B1A36 55%, #050E22 100%);
 }
-.vc-band::before {
-  content: ""; position: absolute; inset: 0;
-  background:
-    linear-gradient(90deg, rgba(5,14,34,.96) 0%, rgba(10,26,58,.86) 38%, rgba(19,38,71,.55) 68%, rgba(5,14,34,.85) 100%),
-    radial-gradient(60% 120% at 78% 0%, rgba(208,173,106,.10), transparent 60%);
-}
-.vc-band-pattern { position: absolute; inset: 0; opacity: .5; }
+.vc-band-pattern { position: absolute; inset: 0; opacity: 1; }
 .vc-band-pattern svg { width: 100%; height: 100%; display: block; }
 .vc-band::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .32cqw; background: var(--vc-foil);
@@ -2662,8 +2657,18 @@ section { padding: clamp(60px, 9vw, 140px) 0; position: relative; }
   position: absolute; left: 7cqw; right: 7cqw; bottom: 4cqw;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 2cqw;
 }
-.vc-sign { text-align: center; justify-self: start; width: 21cqw; }
+.vc-sign { text-align: center; justify-self: start; width: 21cqw; position: relative; }
 .vc-sign-space { height: 4.2cqw; }
+/* Подпись (скан) и синяя печать поверх */
+.vc-sign-img {
+  position: absolute; left: 50%; bottom: 1.9cqw; height: 9.2cqw; width: auto;
+  transform: translateX(-70%) rotate(-4deg); z-index: 3; pointer-events: none;
+}
+.vc-stamp {
+  position: absolute; left: 10.8cqw; bottom: -.6cqw; width: 10.6cqw; height: 10.6cqw;
+  transform: rotate(-14deg); z-index: 2; opacity: .9; mix-blend-mode: multiply; pointer-events: none;
+}
+.vc-stamp svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .vc-sign-line { height: .09cqw; background: var(--vc-navy); opacity: .55; }
 .vc-sign-name { margin-top: .7cqw; font-weight: 700; font-size: 1.12cqw; color: var(--vc-navy); letter-spacing: .02em; }
 .vc-sign-role { margin-top: .25cqw; font-size: .78cqw; color: var(--vc-muted); letter-spacing: .2em; text-transform: uppercase; font-weight: 700; }
@@ -2768,6 +2773,7 @@ html[lang="kk"] .vc b { font-weight: 700 !important; }
 .vca-item-name { color: var(--ivory); font-weight: 500; }
 .vca-item-meta { color: var(--muted-soft); font-size: .76rem; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vca-tag { font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; color: #e87b7b; border: 1px solid rgba(232,123,123,.4); border-radius: 99px; padding: 2px 8px; margin-left: 6px; }
+.vca-tag-static { color: var(--gold); border-color: rgba(212,175,106,.4); align-self: center; }
 .vca-empty { color: var(--muted-soft); font-size: .88rem; padding: 16px 0; }
 @media (max-width: 900px) {
   .vca-grid { grid-template-columns: 1fr; }
@@ -3869,18 +3875,19 @@ function certQrSvg(text) {
 }
 
 function certPatternSvg() {
-  // фирменный паттерн «V ◆ V ◆» из гайдлайна, плавно исчезает вправо
+  // фирменный паттерн «V ◆ V ◆» из гайдлайна — тёмно-синий тон-в-тон, без золота
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 76" preserveAspectRatio="xMidYMid slice">
     <defs>
-      <pattern id="vcVp" width="12" height="9" patternUnits="userSpaceOnUse">
-        <text x="0.6" y="7.2" font-family="Cinzel Local, Cinzel, Georgia, serif" font-size="7.4" fill="#D0AD6A">V</text>
-        <path d="M9.4 2.4 l1.2 2.1 l-1.2 2.1 l-1.2 -2.1 z" fill="#D0AD6A"/>
+      <pattern id="vcVp" width="12" height="16" patternUnits="userSpaceOnUse">
+        <text x="0.4" y="6.9" font-family="Cinzel Local, Cinzel, Georgia, serif" font-size="7.6" fill="#22396A">V</text>
+        <path d="M9.3 2.3 l1.15 2.2 l-1.15 2.2 l-1.15 -2.2 z" fill="#22396A"/>
+        <path d="M3.3 10.3 l1.15 2.2 l-1.15 2.2 l-1.15 -2.2 z" fill="#22396A"/>
+        <text x="6.4" y="14.9" font-family="Cinzel Local, Cinzel, Georgia, serif" font-size="7.6" fill="#22396A">V</text>
       </pattern>
       <linearGradient id="vcVf" x1="0" x2="1" y1="0" y2="0">
-        <stop offset="0" stop-color="#fff" stop-opacity=".30"/>
-        <stop offset=".45" stop-color="#fff" stop-opacity=".08"/>
-        <stop offset=".75" stop-color="#fff" stop-opacity=".02"/>
-        <stop offset="1" stop-color="#fff" stop-opacity=".14"/>
+        <stop offset="0" stop-color="#fff" stop-opacity=".8"/>
+        <stop offset=".45" stop-color="#fff" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#fff" stop-opacity=".6"/>
       </linearGradient>
       <mask id="vcVm"><rect width="297" height="76" fill="url(#vcVf)"/></mask>
     </defs>
@@ -3896,6 +3903,38 @@ function certCornerSvg() {
     <path d="M9 56 V18 Q9 9 18 9 H56" stroke="url(#vcCg)" stroke-width=".6" opacity=".8"/>
     <path d="M14 14 l3.2 -7 l3.2 7 l-3.2 7 z" fill="url(#vcCg)" transform="translate(-3.2 3.2)"/>
     <circle cx="4" cy="56" r="1.6" fill="#C9A35E"/><circle cx="56" cy="4" r="1.6" fill="#C9A35E"/>
+  </svg>`;
+}
+
+// Синяя круглая печать академии (как настоящий оттиск: неровная краска)
+function certStampSvg() {
+  const ink = '#2442A3';
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="vcInk" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="2.4" numOctaves="2" seed="7" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.62" result="holes"/>
+        <feComposite in="SourceGraphic" in2="holes" operator="in" result="speckled"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="1" seed="3" result="w"/>
+        <feDisplacementMap in="speckled" in2="w" scale="1.1"/>
+      </filter>
+      <path id="vcStO" d="M50,50 m-39.2,0 a39.2,39.2 0 1,1 78.4,0 a39.2,39.2 0 1,1 -78.4,0"/>
+      <path id="vcStB" d="M50,50 m-29.5,0 a29.5,29.5 0 1,0 59,0"/>
+    </defs>
+    <g filter="url(#vcInk)" fill="none" stroke="${ink}">
+      <circle cx="50" cy="50" r="48" stroke-width="2.3"/>
+      <circle cx="50" cy="50" r="45.2" stroke-width=".7"/>
+      <circle cx="50" cy="50" r="33" stroke-width=".9"/>
+      <text font-family="Gilroy, Arial, sans-serif" font-weight="700" font-size="6.1" letter-spacing=".55" fill="${ink}" stroke="none">
+        <textPath href="#vcStO" startOffset="0">VELOR ACADEMY OF HOSPITALITY &amp; SERVICE ★ АСТАНА ★</textPath>
+      </text>
+      <path d="M50 26.5 l1 2.1 l2.1 1 l-2.1 1 l-1 2.1 l-1 -2.1 l-2.1 -1 l2.1 -1 z" fill="${ink}" stroke="none"/>
+      <path d="M43 29.6 l.6 1.2 l1.2 .6 l-1.2 .6 l-.6 1.2 l-.6 -1.2 l-1.2 -.6 l1.2 -.6 z" fill="${ink}" stroke="none"/>
+      <path d="M57 29.6 l.6 1.2 l1.2 .6 l-1.2 .6 l-.6 1.2 l-.6 -1.2 l-1.2 -.6 l1.2 -.6 z" fill="${ink}" stroke="none"/>
+      <text x="50" y="58" text-anchor="middle" font-family="Cinzel Local, Cinzel, Georgia, serif" font-weight="600" font-size="25" fill="${ink}" stroke="none">V</text>
+      <path d="M37 62.5 h26" stroke-width=".8"/>
+      <text x="50" y="69" text-anchor="middle" font-family="Gilroy, Arial, sans-serif" font-weight="700" font-size="4.6" letter-spacing="1.4" fill="${ink}" stroke="none">VELOR</text>
+    </g>
   </svg>`;
 }
 
@@ -3941,7 +3980,6 @@ function certHTML(c, opts = {}) {
   <div class="vc" data-cert-id="${certEsc(id)}">
     <div class="vc-band">
       <div class="vc-band-pattern">${certPatternSvg()}</div>
-      <span class="vc-ring"></span><span class="vc-dot"></span><span class="vc-hatch"></span>
       <div class="vc-head">
         <div class="vc-partners">
           <div class="vc-ssd">
@@ -3975,6 +4013,8 @@ function certHTML(c, opts = {}) {
     <div class="vc-bottom">
       <div class="vc-sign">
         <div class="vc-sign-space"></div>
+        <div class="vc-stamp">${certStampSvg()}</div>
+        <img class="vc-sign-img" src="assets/signature-iksanova.png" alt="" />
         <div class="vc-sign-line"></div>
         <div class="vc-sign-name">Ольга Иксанова</div>
         <div class="vc-sign-role">Директор VELOR Academy</div>
@@ -4029,18 +4069,67 @@ function printCert(boxEl) {
   setTimeout(() => window.print(), 60);
 }
 
-/* ---------- Сертификаты: данные (Supabase) ---------- */
+
+/* ---------- Постоянный реестр сертификатов (вшит в сайт) ----------
+   Работает без базы: эти сертификаты проверяются по QR сразу после публикации сайта.
+   Новые сертификаты из админки хранятся в Supabase и дополняют этот список. */
+const CERT_BATCHES = [
+  { course: 'Организация и управление гостиничным и ресторанным сервисом', kind: 'qualification',
+     issued_on: '2026-12-05', hours: null, period: null, people: [
+  ['0512260047', 'Жунусова Алия', 'f'],
+  ['0512260048', 'Курманкулова Нуржамал', 'f'],
+  ['0512260049', 'Ярдякова Ирина', 'f'],
+  ['0512260050', 'Сатканова Римма', 'f'],
+  ['0512260051', 'Насакаева Бакыт', 'f'],
+  ['0512260052', 'Джангельдина Дарига', 'f'],
+  ['0512260053', 'Терджан Тансель', 'f'],
+  ['0512260054', 'Терджан Нурфер', 'f'],
+  ['0512260055', 'Ахметова Галия', 'f'],
+  ['0512260056', 'Муканова Балжан', 'f'],
+  ['0512260057', 'Рахметова Сандугаш', 'f'],
+  ['0512260058', 'Нурмадиева Гульнара', 'f'],
+  ['0512260059', 'Тажен Айдана', 'f'],
+  ['0512260060', 'Джангельдина Назгуль', 'f'],
+  ['0512260061', 'Рахимжанова Гульнур', 'f'],
+  ['0512260062', 'Раманкулова Айгерим', 'f'],
+  ['0512260063', 'Усенова Дана', 'f'],
+  ['0512260064', 'Бегайдарова Акмарал', 'f'],
+  ['0512260065', 'Толемис Меруерт', 'f'],
+  ['0512260066', 'Авилсейт Батима', 'f'],
+  ['0512260067', 'Кайсар Айжан', 'f'],
+  ['0512260068', 'Жанабай Айбек', 'm'],
+  ['0512260069', 'Омарова Кенжегуль', 'f'],
+  ['0512260070', 'Жубатхан Жанбота', 'f']
+  ] }
+];
+const CERT_STATIC = CERT_BATCHES.flatMap(b => b.people.map(([id, full_name, gender]) => ({
+  id, full_name, gender, course: b.course, kind: b.kind, issued_on: b.issued_on,
+  hours: b.hours, period: b.period, status: 'valid', created_at: b.issued_on, _static: true
+})));
+
+/* ---------- Сертификаты: данные (реестр + Supabase) ---------- */
 async function fetchCert(id) {
+  const st = CERT_STATIC.find(c => c.id === id);
+  if (supa) {
+    try {
+      const { data, error } = await supa.from('certificates').select('*').eq('id', id).maybeSingle();
+      if (!error && data) return data;          // запись в базе важнее (например, аннулирован)
+    } catch (e) { if (!st) throw e; }
+  }
+  if (st) return st;
   if (!supa) throw new Error('Нет подключения к базе');
-  const { data, error } = await supa.from('certificates').select('*').eq('id', id).maybeSingle();
-  if (error) throw error;
-  return data;
+  return null;
 }
 async function listCerts() {
-  if (!supa) throw new Error('Нет подключения к базе');
-  const { data, error } = await supa.from('certificates').select('*').order('created_at', { ascending: false }).limit(500);
-  if (error) throw error;
-  return data || [];
+  let db = [];
+  if (supa) {
+    try {
+      const { data, error } = await supa.from('certificates').select('*').order('created_at', { ascending: false }).limit(500);
+      if (!error) db = data || [];
+    } catch {}
+  }
+  const ids = new Set(db.map(c => c.id));
+  return db.concat(CERT_STATIC.filter(c => !ids.has(c.id)));
 }
 function certKey() { return sessionStorage.getItem('velor.certKey') || ''; }
 async function certRpc(fn, args) {
@@ -4256,8 +4345,9 @@ function renderCertList() {
       <div class="admin-actions">
         <button data-a="open">Открыть</button>
         <button data-a="copy">Ссылка</button>
+        ${c._static ? '<span class="vca-tag vca-tag-static">реестр сайта</span>' : `
         <button data-a="status">${c.status === 'revoked' ? 'Восстановить' : 'Аннулировать'}</button>
-        <button data-a="delete" class="danger">Удалить</button>
+        <button data-a="delete" class="danger">Удалить</button>`}
       </div>
     </div>`).join('') : `<div class="vca-empty">${list.length ? 'Ничего не найдено' : 'Пока нет выданных сертификатов'}</div>`;
 
@@ -4266,6 +4356,7 @@ function renderCertList() {
     const c = list.find(x => x.id === id);
     row.querySelector('[data-a="open"]').onclick = () => window.open(location.pathname + '#cert/' + encodeURIComponent(id), '_blank');
     row.querySelector('[data-a="copy"]').onclick = async (e) => { try { await navigator.clipboard.writeText(certUrl(id)); e.target.textContent = 'Скопировано'; } catch {} };
+    if (c._static) return;
     row.querySelector('[data-a="status"]').onclick = async () => {
       const next = c.status === 'revoked' ? 'valid' : 'revoked';
       if (next === 'revoked' && !confirm(`Аннулировать сертификат ${id}? На странице проверки он будет помечен как недействительный.`)) return;
