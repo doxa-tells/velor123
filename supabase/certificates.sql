@@ -42,7 +42,7 @@ create temp table _cert_new_key as
 
 insert into public.cert_admin (id, pass_hash)
 select 1, extensions.crypt(key, extensions.gen_salt('bf')) from _cert_new_key
-on conflict (id) do nothing;
+on conflict (id) do update set pass_hash = excluded.pass_hash;
 
 create or replace function public.cert_check(p_pass text) returns boolean
 language sql security definer set search_path = public, extensions as $$

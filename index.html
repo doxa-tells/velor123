@@ -5633,10 +5633,12 @@ function formatDate(iso) {
 /* ============================================
    ADMIN PANEL
    ============================================ */
-const ADMIN_PASS = 'velor2026';
+const ADMIN_PASS = 'velor2026';      // запасной вход — работает, только пока база не настроена
+const ADMIN_SESSION_V = 'v2-2026-12';  // поменять значение = выкинуть всех из админки
 
 function renderAdmin() {
-  const isAuthed = sessionStorage.getItem('velor.admin') === '1';
+  // Версия сессии: при смене пароля все старые входы становятся недействительными
+  const isAuthed = sessionStorage.getItem('velor.admin') === ADMIN_SESSION_V;
   if (!isAuthed) {
     return `
     <div class="admin-bg">
@@ -5729,7 +5731,7 @@ function initAdmin() {
       }
       loginBtn.disabled = false;
       if (ok) {
-        sessionStorage.setItem('velor.admin', '1');
+        sessionStorage.setItem('velor.admin', ADMIN_SESSION_V);
         sessionStorage.setItem('velor.certKey', key);
         render();
       } else {
@@ -5744,11 +5746,18 @@ function initAdmin() {
   }
 
   const logout = document.getElementById('adminLogout');
-  if (logout) logout.addEventListener('click', () => {
+  const forceLogout = () => {
     sessionStorage.removeItem('velor.admin');
     sessionStorage.removeItem('velor.certKey');
     render();
-  });
+  };
+  if (logout) logout.addEventListener('click', forceLogout);
+  // Каждый раз сверяем пароль сессии с базой: если пароль сменили — выкидываем из админки
+  if (supa) {
+    supa.rpc('cert_login', { p_pass: certKey() }).then(({ data, error }) => {
+      if (!error && data !== true && currentRoute === 'admin') forceLogout();
+    }).catch(() => {});
+  }
   initCertAdmin();
 
   const form = document.getElementById('postForm');
