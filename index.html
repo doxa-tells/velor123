@@ -2765,6 +2765,15 @@ html[lang="kk"] .vc b { font-weight: 700 !important; }
 .vca-list-head h3 { margin: 0 !important; }
 .vca-list-head input { min-width: 280px; }
 .vca-list-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+/* Казахская версия сертификата: Gilroy не содержит ә қ ң ө ұ ү — используем F37 Blanka */
+.vc-lang-kz .vc-sub, .vc-lang-kz .vc-lead, .vc-lang-kz .vc-text, .vc-lang-kz .vc-course,
+.vc-lang-kz .vc-sign-role, .vc-lang-kz .vc-verify-text, .vc-lang-kz .vc-revoked { font-family: 'F37 Blanka', 'Gilroy', sans-serif !important; }
+.vc-lang-kz .vc-sub, .vc-lang-kz .vc-text { font-weight: 300; }
+.vca-lang { padding: 10px 14px; background: transparent; color: var(--ivory); border: 1px solid var(--line-strong); border-radius: 4px; font-family: var(--sans); font-size: .82rem; }
+.vca-lang option { background: var(--navy-deepest); }
+.vcp-langs { display: flex; justify-content: center; gap: 6px; margin: 0 auto 18px; padding: 5px; border: 1px solid var(--line-strong); border-radius: 99px; width: max-content; }
+.vcp-lang { padding: 8px 18px; border-radius: 99px; color: var(--muted); font-size: .85rem; letter-spacing: .04em; }
+.vcp-lang.on { background: var(--gold); color: var(--navy-deepest); font-weight: 600; }
 .vca-hint { font-size: .74rem; color: var(--muted-soft); margin-top: 6px; line-height: 1.45; }
 #vcBulk { display: none; }
 .vca-list { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; }
@@ -3836,6 +3845,91 @@ const CERT_KINDS = {
 
 function certUrl(id) { return `${CERT_SITE}/#cert/${encodeURIComponent(id)}`; }
 
+/* ---------- Тексты сертификата на трёх языках ---------- */
+const CERT_LANGS = ['ru', 'kz', 'en'];
+const CERT_LANG_NAMES = { ru: 'Русский', kz: 'Қазақша', en: 'English' };
+const CERT_I18N = {
+  ru: {
+    title: 'Сертификат',
+    sub: { completion: 'об окончании курса', qualification: 'о повышении квалификации', participation: 'об участии' },
+    lead: 'Настоящий сертификат подтверждает, что',
+    action: {
+      completion:    { f: 'успешно завершила обучение по программе', m: 'успешно завершил обучение по программе' },
+      qualification: { f: 'успешно прошла курс повышения квалификации по программе', m: 'успешно прошёл курс повышения квалификации по программе' },
+      participation: { f: 'приняла участие в программе', m: 'принял участие в программе' }
+    },
+    hours: h => `в объёме <b>${h} академических часов</b>`,
+    period: p => `в период <b>${p}</b>`,
+    signName: 'Ольга Иксанова', signRole: 'Директор VELOR Academy',
+    no: 'Сертификат №', issued: 'Выдан', verify: 'Проверка по QR', revoked: 'Аннулирован',
+    placeholderName: 'Фамилия Имя', placeholderCourse: 'Название программы'
+  },
+  kz: {
+    title: 'Сертификат',
+    sub: { completion: 'курсты аяқтағаны туралы', qualification: 'біліктілікті арттыру туралы', participation: 'қатысқаны туралы' },
+    lead: 'Осы сертификат иегері',
+    action: {
+      completion:    'келесі бағдарлама бойынша оқуды сәтті аяқтады:',
+      qualification: 'келесі бағдарлама бойынша біліктілікті арттыру курсын сәтті аяқтады:',
+      participation: 'келесі бағдарламаға қатысты:'
+    },
+    hours: h => `көлемі: <b>${h} академиялық сағат</b>`,
+    period: p => `оқу кезеңі: <b>${p}</b>`,
+    signName: 'Ольга Иксанова', signRole: 'VELOR Academy директоры',
+    no: 'Сертификат №', issued: 'Берілген күні', verify: 'QR арқылы тексеру', revoked: 'Жойылды',
+    placeholderName: 'Тегі Аты', placeholderCourse: 'Бағдарлама атауы'
+  },
+  en: {
+    title: 'Certificate',
+    sub: { completion: 'of completion', qualification: 'of professional development', participation: 'of participation' },
+    lead: 'This is to certify that',
+    action: {
+      completion:    'has successfully completed the programme',
+      qualification: 'has successfully completed the professional development course',
+      participation: 'has participated in the programme'
+    },
+    hours: h => `totalling <b>${h} academic hours</b>`,
+    period: p => `from <b>${p}</b>`,
+    signName: 'Olga Iksanova', signRole: 'Director, VELOR Academy',
+    no: 'Certificate No.', issued: 'Issued', verify: 'Verify via QR', revoked: 'Revoked',
+    placeholderName: 'Full Name', placeholderCourse: 'Programme title'
+  }
+};
+
+// Переводы названий программ (если программы нет в списке — остаётся как есть)
+const CERT_COURSES = {
+  'Организация и управление гостиничным и ресторанным сервисом': {
+    kz: 'Қонақ үй және мейрамхана сервисін ұйымдастыру және басқару',
+    en: 'Organisation and Management of Hotel and Restaurant Services' },
+  'Клиентский сервис и Guest Experience': {
+    kz: 'Клиенттік сервис және Guest Experience', en: 'Customer Service and Guest Experience' },
+  'Сервис в индустриях: медицина, бизнес-центры, премиум-сегмент': {
+    kz: 'Салалардағы сервис: медицина, бизнес-орталықтар, премиум-сегмент',
+    en: 'Service Across Industries: Healthcare, Business Centres and the Premium Segment' },
+  'Лидерство и операционное управление в сервисной среде': {
+    kz: 'Сервис саласындағы көшбасшылық және операциялық басқару',
+    en: 'Leadership and Operations Management in the Service Industry' },
+  'Hospitality: Front Office, Housekeeping, F&B Service': {
+    kz: 'Hospitality: Front Office, Housekeeping, F&B Service', en: 'Hospitality: Front Office, Housekeeping, F&B Service' }
+};
+function certCourse(course, lang) {
+  if (lang === 'ru' || !course) return course;
+  const t = CERT_COURSES[String(course).trim()];
+  return (t && t[lang]) || course;
+}
+
+// Транслитерация ФИО для английской версии (рус. + каз.)
+function certTranslit(name) {
+  const m = { 'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'Yo','Ж':'Zh','З':'Z','И':'I','Й':'Y','К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U','Ф':'F','Х':'Kh','Ц':'Ts','Ч':'Ch','Ш':'Sh','Щ':'Shch','Ъ':'','Ы':'Y','Ь':'','Э':'E','Ю':'Yu','Я':'Ya',
+              'Ә':'A','Ғ':'G','Қ':'K','Ң':'N','Ө':'O','Ұ':'U','Ү':'U','Һ':'H','І':'I' };
+  return String(name || '').split('').map(ch => {
+    const up = ch.toUpperCase();
+    if (!(up in m)) return ch;
+    const t = m[up];
+    return ch === up ? t : t.toLowerCase();
+  }).join('').replace(/([A-Za-z])([A-Z]+)/g, (a, b, c) => b + c.toLowerCase());
+}
+
 // ID вида VLR-2026-7F3K9Q (без похожих символов 0/O, 1/I)
 function newCertId(date) {
   const abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -3968,17 +4062,24 @@ function certSealSvg(year) {
 
 /* c = { id, full_name, course, hours, kind, issued_on, period, gender, status } */
 function certHTML(c, opts = {}) {
-  const k = CERT_KINDS[c.kind] || CERT_KINDS.completion;
+  const lang = CERT_I18N[opts.lang] ? opts.lang : 'ru';
+  const L = CERT_I18N[lang];
+  const kind = CERT_KINDS[c.kind] ? c.kind : 'completion';
   const g = c.gender || guessGender(c.full_name);
   const issued = c.issued_on || new Date().toISOString().slice(0, 10);
   const id = c.id || 'VLR-0000-XXXXXX';
-  let text = `${certEsc(g === 'm' ? k.m : k.f)}<span class="vc-course">«${certEsc(c.course || 'Название программы')}»</span>`;
+  const act = L.action[kind];
+  const actionText = typeof act === 'string' ? act : (g === 'm' ? act.m : act.f);
+  const course = certCourse(c.course, lang) || L.placeholderCourse;
+  const q = lang === 'en' ? ['“', '”'] : ['«', '»'];
+  const fullName = lang === 'en' ? certTranslit(c.full_name) : c.full_name;
+  let text = `${certEsc(actionText)}<span class="vc-course">${q[0]}${certEsc(course)}${q[1]}</span>`;
   const extra = [];
-  if (c.hours) extra.push(`в объёме <b>${certEsc(c.hours)} академических часов</b>`);
-  if (c.period) extra.push(`в период <b>${certEsc(c.period)}</b>`);
+  if (c.hours) extra.push(L.hours(certEsc(c.hours)));
+  if (c.period) extra.push(L.period(certEsc(c.period)));
   if (extra.length) text += `<span class="vc-extra">${extra.join(' ')}</span>`;
   return `
-  <div class="vc" data-cert-id="${certEsc(id)}">
+  <div class="vc vc-lang-${lang}" data-cert-id="${certEsc(id)}" lang="${lang === 'kz' ? 'kk' : lang}">
     <div class="vc-band">
       <div class="vc-band-pattern">${certPatternSvg()}</div>
       <div class="vc-head">
@@ -3996,8 +4097,8 @@ function certHTML(c, opts = {}) {
             <span class="vc-swiss-text"><b>SWISS-SASEM</b><small>Business School · Switzerland</small></span>
           </div>
         </div>
-        <div class="vc-title">${certEsc(k.title)}</div>
-        <div class="vc-sub">${certEsc(k.sub)}</div>
+        <div class="vc-title">${certEsc(L.title)}</div>
+        <div class="vc-sub">${certEsc(L.sub[kind])}</div>
       </div>
     </div>
     <div class="vc-ribbon"><div class="vc-ribbon-inner"></div>
@@ -4006,8 +4107,8 @@ function certHTML(c, opts = {}) {
     </div>
     <img class="vc-watermark" src="assets/logo-shield.png" alt="" />
     <div class="vc-body">
-      <div class="vc-lead">Настоящий сертификат подтверждает, что</div>
-      <div class="vc-name">${certEsc(c.full_name || 'Фамилия Имя')}</div>
+      <div class="vc-lead">${certEsc(L.lead)}</div>
+      <div class="vc-name">${certEsc(fullName || L.placeholderName)}</div>
       <div class="vc-rule"></div>
       <div class="vc-text">${text}</div>
     </div>
@@ -4017,31 +4118,31 @@ function certHTML(c, opts = {}) {
         <div class="vc-stamp">${certStampSvg()}</div>
         <img class="vc-sign-img" src="assets/signature-iksanova.png" alt="" />
         <div class="vc-sign-line"></div>
-        <div class="vc-sign-name">Ольга Иксанова</div>
-        <div class="vc-sign-role">Директор VELOR Academy</div>
+        <div class="vc-sign-name">${certEsc(L.signName)}</div>
+        <div class="vc-sign-role">${certEsc(L.signRole)}</div>
       </div>
       <div class="vc-center">
         <img src="assets/logo-mark.png" alt="VELOR Academy of Hospitality & Service" />
       </div>
       <div class="vc-verify">
         <div class="vc-verify-text">
-          <span class="gold">Сертификат №</span>
+          <span class="gold">${certEsc(L.no)}</span>
           <b>${certEsc(id)}</b>
-          Выдан ${certDate(issued)}<br/>
-          <span class="gold">Проверка по QR</span>
+          ${certEsc(L.issued)} ${certDate(issued)}<br/>
+          <span class="gold">${certEsc(L.verify)}</span>
         </div>
         <div class="vc-qr">${certQrSvg(certUrl(id))}</div>
       </div>
     </div>
-    ${c.status === 'revoked' ? '<div class="vc-revoked">Аннулирован</div>' : ''}
+    ${c.status === 'revoked' ? `<div class="vc-revoked">${certEsc(L.revoked)}</div>` : ''}
   </div>`;
 }
 
 // Печать пачки: каждый сертификат — отдельная страница A4 в одном PDF
-function printCertsBulk(list) {
+function printCertsBulk(list, langs = ['ru']) {
   let root = document.getElementById('vcBulk');
   if (!root) { root = document.createElement('div'); root.id = 'vcBulk'; document.body.appendChild(root); }
-  root.innerHTML = list.map(c => `<div class="vc-box vc-page">${certHTML(c)}</div>`).join('');
+  root.innerHTML = list.map(c => langs.map(lang => `<div class="vc-box vc-page">${certHTML(c, { lang })}</div>`).join('')).join('');
   document.body.classList.add('vc-printing-bulk');
   const done = () => {
     document.body.classList.remove('vc-printing-bulk');
@@ -4143,12 +4244,12 @@ async function listCerts() {
 function certKey() { return sessionStorage.getItem('velor.certKey') || ''; }
 async function certRpc(fn, args) {
   const { data, error } = await supa.rpc(fn, Object.assign({ p_pass: certKey() }, args));
-  if (error) throw new Error(/ключ/i.test(error.message) ? 'Неверный ключ выдачи' : error.message);
+  if (error) throw new Error(/ключ/i.test(error.message) ? 'Неверный пароль — выйдите и войдите в админку заново' : error.message);
   return data;
 }
 
 /* ---------- Публичная страница проверки: #cert/ID ---------- */
-let CERT_VIEW = { id: null, state: 'idle', data: null };
+let CERT_VIEW = { id: null, state: 'idle', data: null, lang: null };
 
 function renderCert() {
   return `
@@ -4177,6 +4278,7 @@ function certSearchForm(msg) {
 
 function certViewBody() {
   const v = CERT_VIEW;
+  if (!CERT_I18N[v.lang]) v.lang = CERT_I18N[currentLang] ? currentLang : 'ru';
   if (!v.id) return certSearchForm();
   if (v.state === 'loading' || v.state === 'idle') return `<div class="vcp-loading"><span></span>Проверяем сертификат…</div>`;
   if (v.state === 'error') return certSearchForm('Не удалось связаться с базой. Попробуйте обновить страницу.');
@@ -4200,9 +4302,13 @@ function certViewBody() {
       <div><dt>Дата выдачи</dt><dd>${certDate(c.issued_on)}</dd></div>
       <div><dt>Номер</dt><dd class="mono">${escapeHtml(c.id)}</dd></div>
     </dl>
-    <div class="vc-box vcp-cert" id="vcpCert">${certHTML(c)}</div>
+    <div class="vcp-langs" role="tablist">
+      ${CERT_LANGS.map(l => `<button class="vcp-lang ${l === CERT_VIEW.lang ? 'on' : ''}" data-lang="${l}">${CERT_LANG_NAMES[l]}</button>`).join('')}
+    </div>
+    <div class="vc-box vcp-cert" id="vcpCert">${certHTML(c, { lang: CERT_VIEW.lang })}</div>
     <div class="vcp-actions">
-      <button class="btn btn-primary" id="vcpPrint">Скачать PDF</button>
+      <button class="btn btn-primary" id="vcpPrint">Скачать PDF · ${CERT_LANG_NAMES[CERT_VIEW.lang]}</button>
+      <button class="btn btn-secondary" id="vcpPrintAll">PDF на 3 языках</button>
       <button class="btn btn-secondary" id="vcpCopy">Скопировать ссылку</button>
     </div>`;
 }
@@ -4231,6 +4337,12 @@ function initCertPage() {
     location.hash = 'cert/' + encodeURIComponent(id);
   });
   document.getElementById('vcpPrint')?.addEventListener('click', () => printCert(document.getElementById('vcpCert')));
+  document.getElementById('vcpPrintAll')?.addEventListener('click', () => { if (CERT_VIEW.data) printCertsBulk([CERT_VIEW.data], CERT_LANGS); });
+  document.querySelectorAll('.vcp-lang').forEach(b => b.addEventListener('click', () => {
+    CERT_VIEW.lang = b.dataset.lang;
+    const root = document.getElementById('vcpRoot');
+    if (root) { root.innerHTML = certViewBody(); initCertPage(); }
+  }));
   document.getElementById('vcpCopy')?.addEventListener('click', async (e) => {
     try { await navigator.clipboard.writeText(certUrl(CERT_VIEW.id)); e.target.textContent = 'Ссылка скопирована'; } catch {}
   });
@@ -4252,10 +4364,7 @@ function renderCertAdmin() {
   <div class="admin-section vca">
     <div class="vca-head">
       <h3>Генератор сертификатов</h3>
-      <div class="vca-key">
-        <input type="password" id="vcaKey" placeholder="Ключ выдачи" value="${escapeHtml(certKey())}" autocomplete="off" />
-        <span class="vca-key-hint">${certKey() ? 'ключ введён' : 'нужен для выпуска'}</span>
-      </div>
+      ${certKey() ? '' : '<span class="vca-key-hint">Выпуск новых сертификатов включится после настройки базы (supabase/certificates.sql)</span>'}
     </div>
     <div class="vca-grid">
       <form class="admin-form vca-form" id="vcaForm">
@@ -4296,6 +4405,12 @@ function renderCertAdmin() {
       <h3>Выданные сертификаты <span id="vcaCount"></span></h3>
       <div class="vca-list-tools">
         <input type="search" id="vcaFilter" placeholder="Поиск по ФИО, номеру, программе" value="${escapeHtml(CERT_ADMIN.filter)}" />
+        <select id="vcaLang" class="vca-lang" title="Язык сертификатов в PDF">
+          <option value="ru">PDF: русский</option>
+          <option value="kz">PDF: қазақша</option>
+          <option value="en">PDF: English</option>
+          <option value="all">PDF: все 3 языка</option>
+        </select>
         <button type="button" class="btn btn-secondary" id="vcaBulkPdf" style="padding:10px 18px; font-size:.72rem;">PDF всех в списке</button>
       </div>
     </div>
@@ -4333,7 +4448,8 @@ function updateCertPreview() {
   const box = document.getElementById('vcaPreview');
   if (!form || !box) return;
   const { names, ids, base } = certFormData(form);
-  box.innerHTML = certHTML(Object.assign({}, base, { id: ids[0] || ('VLR-' + new Date(base.issued_on).getFullYear() + '-PREVIEW'), full_name: names[0] || '' }));
+  const pl = (document.getElementById('vcaLang') || {}).value;
+  box.innerHTML = certHTML(Object.assign({}, base, { id: ids[0] || ('VLR-' + new Date(base.issued_on).getFullYear() + '-PREVIEW'), full_name: names[0] || '' }), { lang: CERT_I18N[pl] ? pl : 'ru' });
 }
 
 function renderCertList() {
@@ -4390,21 +4506,18 @@ async function loadCertList() {
 function initCertAdmin() {
   const form = document.getElementById('vcaForm');
   if (!form) return;
-  const key = document.getElementById('vcaKey');
-  key.addEventListener('change', () => {
-    sessionStorage.setItem('velor.certKey', key.value.trim());
-    key.nextElementSibling.textContent = key.value ? 'ключ введён' : 'нужен для выпуска';
-  });
   form.addEventListener('input', updateCertPreview);
   updateCertPreview();
   document.getElementById('vcaPreviewPrint').onclick = () => printCert(document.getElementById('vcaPreview'));
+  document.getElementById('vcaLang').addEventListener('change', updateCertPreview);
   document.getElementById('vcaFilter').addEventListener('input', (e) => { CERT_ADMIN.filter = e.target.value; renderCertList(); });
   document.getElementById('vcaBulkPdf').onclick = () => {
     const q = CERT_ADMIN.filter.toLowerCase();
     const rows = (CERT_ADMIN.list || []).filter(c => !q || [c.id, c.full_name, c.course].join(' ').toLowerCase().includes(q));
     if (!rows.length) return alert('Список пуст');
     if (rows.length > 60 && !confirm(`В PDF попадёт ${rows.length} сертификатов. Продолжить?`)) return;
-    printCertsBulk(rows.slice().reverse());
+    const lv = document.getElementById('vcaLang').value;
+    printCertsBulk(rows.slice().reverse(), lv === 'all' ? CERT_LANGS : [lv]);
   };
 
   form.addEventListener('submit', async (e) => {
@@ -4412,7 +4525,7 @@ function initCertAdmin() {
     const msg = document.getElementById('vcaMsg');
     const btn = form.querySelector('button[type="submit"]');
     const { names, ids, base } = certFormData(form);
-    if (!certKey()) { msg.className = 'vca-msg err'; msg.textContent = 'Введите ключ выдачи вверху справа.'; key.focus(); return; }
+    if (!certKey()) { msg.className = 'vca-msg err'; msg.textContent = 'Выпуск заработает после настройки базы: запустите supabase/certificates.sql в Supabase и войдите в админку с паролем, который он покажет.'; return; }
     if (!names.length || !base.course) return;
     btn.disabled = true; const t0 = btn.textContent;
     const issued = [];
@@ -5596,12 +5709,31 @@ function initAdmin() {
   if (loginBtn) {
     const pass = document.getElementById('adminPass');
     const err = document.getElementById('adminErr');
-    const doLogin = () => {
-      if (pass.value === ADMIN_PASS) {
+    // Пароль проверяет база (Supabase). Он же даёт право выпускать сертификаты.
+    // Пока база не настроена (нет функции cert_login) — работает старый пароль из кода.
+    const doLogin = async () => {
+      const value = pass.value;
+      loginBtn.disabled = true; err.textContent = '';
+      let ok = false, key = '';
+      try {
+        if (!supa) throw { legacy: true };
+        const { data, error } = await supa.rpc('cert_login', { p_pass: value });
+        if (error) {
+          if (/could not find|does not exist|PGRST202|404/i.test((error.code || '') + ' ' + (error.message || ''))) throw { legacy: true };
+          throw error;
+        }
+        ok = data === true; key = ok ? value : '';
+      } catch (e) {
+        if (e && e.legacy) ok = value === ADMIN_PASS;
+        else err.textContent = 'Нет связи с базой, попробуйте ещё раз';
+      }
+      loginBtn.disabled = false;
+      if (ok) {
         sessionStorage.setItem('velor.admin', '1');
+        sessionStorage.setItem('velor.certKey', key);
         render();
       } else {
-        err.textContent = 'Неверный пароль';
+        if (!err.textContent) err.textContent = 'Неверный пароль';
         pass.value = '';
       }
     };

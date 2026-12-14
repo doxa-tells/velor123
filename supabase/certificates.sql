@@ -32,7 +32,7 @@ create table if not exists public.cert_admin (
 );
 alter table public.cert_admin enable row level security;
 
--- Ключ выдачи генерируется самой базой и показывается ОДИН раз в результате ниже.
+-- Пароль админки (он же право выпуска сертификатов) генерируется самой базой и показывается ОДИН раз в результате ниже.
 -- Если ключ уже был создан раньше — он НЕ перезаписывается (чтобы сменить: delete from public.cert_admin; и запустить снова).
 drop table if exists _cert_new_key;
 create temp table _cert_new_key as
@@ -47,6 +47,12 @@ on conflict (id) do nothing;
 create or replace function public.cert_check(p_pass text) returns boolean
 language sql security definer set search_path = public, extensions as $$
   select exists (select 1 from public.cert_admin where id = 1 and pass_hash = extensions.crypt(p_pass, pass_hash));
+$$;
+
+-- Вход в админку сайта: проверяет пароль (он же право выпуска сертификатов)
+create or replace function public.cert_login(p_pass text) returns boolean
+language sql security definer set search_path = public, extensions as $$
+  select public.cert_check(p_pass);
 $$;
 
 create or replace function public.cert_issue(
@@ -83,10 +89,11 @@ revoke all on function public.cert_check(text) from public, anon, authenticated;
 grant execute on function public.cert_issue(text,text,text,text,int,text,date,text,text) to anon, authenticated;
 grant execute on function public.cert_set_status(text,text,text) to anon, authenticated;
 grant execute on function public.cert_delete(text,text) to anon, authenticated;
+grant execute on function public.cert_login(text) to anon, authenticated;
 
 -- Показать сгенерированный ключ (только при первой установке)
 select case when (select count(*) from public.cert_admin) = 1
              and extensions.crypt((select key from _cert_new_key), (select pass_hash from public.cert_admin where id = 1))
                  = (select pass_hash from public.cert_admin where id = 1)
             then (select key from _cert_new_key)
-            else 'ключ уже был создан раньше' end as "КЛЮЧ ВЫДАЧИ";
+            else 'пароль уже был создан раньше — новый: запустите reset_key.sql' end as "ПАРОЛЬ АДМИНКИ (сохраните)";
