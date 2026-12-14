@@ -1,7 +1,6 @@
 -- ============================================================
 -- VELOR Academy — реестр сертификатов
 -- Выполнить один раз: Supabase → SQL Editor → New query → вставить → Run.
--- ПЕРЕД ЗАПУСКОМ замените  ПРИДУМАЙТЕ_КЛЮЧ  на свой ключ выдачи (строка ниже, в INSERT).
 -- Ключ хранится в базе только в виде хэша и в коде сайта не фигурирует.
 -- ============================================================
 
@@ -33,9 +32,17 @@ create table if not exists public.cert_admin (
 );
 alter table public.cert_admin enable row level security;
 
+-- Ключ выдачи генерируется самой базой и показывается ОДИН раз в результате ниже.
+-- Если ключ уже был создан раньше — он НЕ перезаписывается (чтобы сменить: delete from public.cert_admin; и запустить снова).
+drop table if exists _cert_new_key;
+create temp table _cert_new_key as
+  select 'VLR-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 4)) || '-'
+              || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 4)) || '-'
+              || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 4)) as key;
+
 insert into public.cert_admin (id, pass_hash)
-values (1, extensions.crypt('ПРИДУМАЙТЕ_КЛЮЧ', extensions.gen_salt('bf')))
-on conflict (id) do update set pass_hash = excluded.pass_hash;
+select 1, extensions.crypt(key, extensions.gen_salt('bf')) from _cert_new_key
+on conflict (id) do nothing;
 
 create or replace function public.cert_check(p_pass text) returns boolean
 language sql security definer set search_path = public, extensions as $$
@@ -76,3 +83,10 @@ revoke all on function public.cert_check(text) from public, anon, authenticated;
 grant execute on function public.cert_issue(text,text,text,text,int,text,date,text,text) to anon, authenticated;
 grant execute on function public.cert_set_status(text,text,text) to anon, authenticated;
 grant execute on function public.cert_delete(text,text) to anon, authenticated;
+
+-- Показать сгенерированный ключ (только при первой установке)
+select case when (select count(*) from public.cert_admin) = 1
+             and extensions.crypt((select key from _cert_new_key), (select pass_hash from public.cert_admin where id = 1))
+                 = (select pass_hash from public.cert_admin where id = 1)
+            then (select key from _cert_new_key)
+            else 'ключ уже был создан раньше' end as "КЛЮЧ ВЫДАЧИ";

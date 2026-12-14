@@ -2697,9 +2697,10 @@ html[lang="kk"] .vc b { font-weight: 700 !important; }
     position: fixed !important; left: 0; top: 0; width: 297mm !important; height: 210mm; margin: 0 !important; z-index: 99999;
     transform: none !important; box-shadow: none !important;
   }
+  html:has(body.vc-printing-bulk), body.vc-printing-bulk { margin: 0 !important; padding: 0 !important; background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
   body.vc-printing-bulk > *:not(#vcBulk) { display: none !important; }
-  body.vc-printing-bulk #vcBulk { display: block !important; }
-  body.vc-printing-bulk .vc-page { width: 297mm; height: 210mm; overflow: hidden; break-after: page; page-break-after: always; }
+  body.vc-printing-bulk #vcBulk { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; }
+  body.vc-printing-bulk .vc-page { width: 297mm; height: 209.6mm; overflow: hidden; margin: 0; break-inside: avoid; break-after: page; page-break-after: always; }
   body.vc-printing-bulk .vc-page:last-child { break-after: auto; page-break-after: auto; }
 }
 
@@ -4058,15 +4059,23 @@ function printCertsBulk(list) {
 // Печать / сохранение в PDF одного сертификата
 function printCert(boxEl) {
   if (!boxEl) return;
-  boxEl.classList.add('vc-print-target');
-  document.body.classList.add('vc-printing');
+  const vc = boxEl.querySelector('.vc');
+  if (!vc) return;
+  // Печатаем копию сертификата в отдельном контейнере — ровно один лист A4, без остального сайта
+  let root = document.getElementById('vcBulk');
+  if (!root) { root = document.createElement('div'); root.id = 'vcBulk'; document.body.appendChild(root); }
+  root.innerHTML = `<div class="vc-box vc-page">${vc.outerHTML}</div>`;
+  document.body.classList.add('vc-printing-bulk');
   const done = () => {
-    document.body.classList.remove('vc-printing');
-    boxEl.classList.remove('vc-print-target');
+    document.body.classList.remove('vc-printing-bulk');
+    root.innerHTML = '';
     window.removeEventListener('afterprint', done);
   };
   window.addEventListener('afterprint', done);
-  setTimeout(() => window.print(), 60);
+  const imgs = [...root.querySelectorAll('img')];
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))
+    .then(() => (document.fonts ? document.fonts.ready : 0))
+    .then(() => setTimeout(() => window.print(), 100));
 }
 
 
