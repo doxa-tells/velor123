@@ -2539,6 +2539,11 @@ section { padding: clamp(60px, 9vw, 140px) 0; position: relative; }
 @font-face { font-family: 'Great Vibes'; src: url('assets/GreatVibes-cyrillic-ext.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0460-052F, U+1C80-1C88, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
 
 @font-face { font-family: 'Gilroy Light'; src: url('assets/Gilroy-Light.otf') format('opentype'); font-weight: 300; font-display: swap; }
+/* Казахские буквы (Ә Ғ Қ Ң Ө Ұ Ү Һ), дорисованные к фирменным шрифтам — подключаются только для этих символов */
+@font-face { font-family: 'Gilroy'; src: url('assets/Gilroy-Thin-KZ.woff2') format('woff2'); font-weight: 100 300; font-display: swap; unicode-range: U+0492-0493, U+049A-049B, U+04A2-04A3, U+04AE-04B1, U+04BA-04BB, U+04D8-04D9, U+04E8-04E9; }
+@font-face { font-family: 'Gilroy'; src: url('assets/Gilroy-Bold-KZ.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0492-0493, U+049A-049B, U+04A2-04A3, U+04AE-04B1, U+04BA-04BB, U+04D8-04D9, U+04E8-04E9; }
+@font-face { font-family: 'Gilroy Light'; src: url('assets/Gilroy-Light-KZ.woff2') format('woff2'); font-weight: 300; font-display: swap; unicode-range: U+0492-0493, U+049A-049B, U+04A2-04A3, U+04AE-04B1, U+04BA-04BB, U+04D8-04D9, U+04E8-04E9; }
+@font-face { font-family: 'Great Vibes'; src: url('assets/GreatVibes-kz.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0492-0493, U+049A-049B, U+04A2-04A3, U+04AE-04B1, U+04BA-04BB, U+04D8-04D9, U+04E8-04E9; }
 .vc-box { container-type: inline-size; width: 100%; }
 .vc {
   --vc-navy: #132647;
@@ -2765,10 +2770,6 @@ html[lang="kk"] .vc b { font-weight: 700 !important; }
 .vca-list-head h3 { margin: 0 !important; }
 .vca-list-head input { min-width: 280px; }
 .vca-list-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-/* Казахская версия сертификата: Gilroy не содержит ә қ ң ө ұ ү — используем F37 Blanka */
-.vc-lang-kz .vc-sub, .vc-lang-kz .vc-lead, .vc-lang-kz .vc-text, .vc-lang-kz .vc-course,
-.vc-lang-kz .vc-sign-role, .vc-lang-kz .vc-verify-text, .vc-lang-kz .vc-revoked { font-family: 'F37 Blanka', 'Gilroy', sans-serif !important; }
-.vc-lang-kz .vc-sub, .vc-lang-kz .vc-text { font-weight: 300; }
 .vca-lang { padding: 10px 14px; background: transparent; color: var(--ivory); border: 1px solid var(--line-strong); border-radius: 4px; font-family: var(--sans); font-size: .82rem; }
 .vca-lang option { background: var(--navy-deepest); }
 .vcp-langs { display: flex; justify-content: center; gap: 6px; margin: 0 auto 18px; padding: 5px; border: 1px solid var(--line-strong); border-radius: 99px; width: max-content; }
