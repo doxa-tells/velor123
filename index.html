@@ -2640,12 +2640,12 @@ section { padding: clamp(60px, 9vw, 140px) 0; position: relative; }
   opacity: .06; filter: grayscale(1); pointer-events: none;
 }
 .vc-body {
-  position: absolute; left: 9cqw; right: 9cqw; top: 31.8cqw; text-align: center;
+  position: absolute; left: 7cqw; right: 7cqw; top: 30.3cqw; text-align: center;
 }
 .vc-lead { font-size: 1.1cqw; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--vc-gold-deep); padding-left: .3em; }
 .vc-name {
   margin-top: 1cqw; font-family: 'Great Vibes', 'Snell Roundhand', 'Brush Script MT', cursive;
-  font-size: 6.2cqw; line-height: 1.2; color: var(--vc-navy); font-weight: 400; word-spacing: .28em;
+  font-size: min(6.2cqw, var(--name-size)); line-height: 1.28; min-height: 7.94cqw; display: flex; align-items: center; justify-content: center; white-space: nowrap; color: var(--vc-navy); font-weight: 400; word-spacing: .28em;
 }
 .vc-rule { width: 40cqw; height: .1cqw; margin: .7cqw auto 0; background: linear-gradient(90deg, transparent, var(--vc-gold) 20%, var(--vc-gold) 80%, transparent); }
 .vc-text {
@@ -2667,11 +2667,11 @@ section { padding: clamp(60px, 9vw, 140px) 0; position: relative; }
 .vc-sign-space { height: 4.2cqw; }
 /* Подпись (скан) и синяя печать поверх */
 .vc-sign-img {
-  position: absolute; left: 50%; bottom: 1.9cqw; height: 9.2cqw; width: auto;
-  transform: translateX(-70%) rotate(-4deg); z-index: 3; pointer-events: none;
+  position: absolute; left: 50%; bottom: 3.65cqw; height: 7.2cqw; width: auto;
+  transform: translateX(-50%) rotate(-4deg); z-index: 3; pointer-events: none;
 }
 .vc-stamp {
-  position: absolute; left: 10.8cqw; bottom: -.6cqw; width: 10.6cqw; height: 10.6cqw;
+  position: absolute; left: 22cqw; bottom: .5cqw; width: 9.5cqw; height: 9.5cqw;
   transform: rotate(-14deg); z-index: 2; opacity: .9; mix-blend-mode: multiply; pointer-events: none;
 }
 .vc-stamp svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -4127,7 +4127,7 @@ function certHTML(c, opts = {}) {
     <img class="vc-watermark" src="assets/logo-shield.png" alt="" />
     <div class="vc-body">
       <div class="vc-lead">${certEsc(L.lead)}</div>
-      <div class="vc-name">${certEsc(fullName || L.placeholderName)}</div>
+      <div class="vc-name" style="--name-size:${(157 / Math.max(1, (fullName || L.placeholderName).length)).toFixed(3)}cqw">${certEsc(fullName || L.placeholderName)}</div>
       <div class="vc-rule"></div>
       <div class="vc-text">${text}</div>
     </div>
@@ -4205,30 +4205,30 @@ function printCert(boxEl) {
 const CERT_BATCHES = [
   { course: 'Организация и управление гостиничным и ресторанным сервисом', kind: 'qualification',
      issued_on: '2026-12-15', hours: 72, period: '1–15 декабря 2026 года', people: [
-  ['0512260047', 'Жунусова Алия', 'f'],
-  ['0512260048', 'Курманкулова Нуржамал', 'f'],
-  ['0512260049', 'Ярдякова Ирина', 'f'],
-  ['0512260050', 'Сатканова Римма', 'f'],
-  ['0512260051', 'Насакаева Бакыт', 'f'],
-  ['0512260052', 'Джангельдина Дарига', 'f'],
+  ['0512260047', 'Жунусова Алия Анархановна', 'f'],
+  ['0512260048', 'Курманкулова Нуржамал Жумагазовна', 'f'],
+  ['0512260049', 'Ярдякова Ирина Владимировна', 'f'],
+  ['0512260050', 'Сатканова Римма Ганешовна', 'f'],
+  ['0512260051', 'Насакаева Бакыт Ермекбайкызы', 'f'],
+  ['0512260052', 'Джангельдина Дарига Изтургановна', 'f'],
   ['0512260053', 'Терджан Тансель', 'f'],
   ['0512260054', 'Терджан Нурфер', 'f'],
-  ['0512260055', 'Ахметова Галия', 'f'],
-  ['0512260056', 'Муканова Балжан', 'f'],
-  ['0512260057', 'Рахметова Сандугаш', 'f'],
-  ['0512260058', 'Нурмадиева Гульнара', 'f'],
-  ['0512260059', 'Тажен Айдана', 'f'],
-  ['0512260060', 'Джангельдина Назгуль', 'f'],
-  ['0512260061', 'Рахимжанова Гульнур', 'f'],
-  ['0512260062', 'Раманкулова Айгерим', 'f'],
-  ['0512260063', 'Усенова Дана', 'f'],
-  ['0512260064', 'Бегайдарова Акмарал', 'f'],
+  ['0512260055', 'Ахметова Галия Базархановна', 'f'],
+  ['0512260056', 'Муканова Балжан Шамеровна', 'f'],
+  ['0512260057', 'Рахметова Сандугаш Рахметкызы', 'f'],
+  ['0512260058', 'Нурмадиева Гульнара Даулетбаевна', 'f'],
+  ['0512260059', 'Тажен Айдана Нурсултановна', 'f'],
+  ['0512260060', 'Джангельдина Назгуль Нурлановна', 'f'],
+  ['0512260061', 'Рахимжанова Гульнур Кумаровна', 'f'],
+  ['0512260062', 'Раманкулова Айгерим Муратовна', 'f'],
+  ['0512260063', 'Усенова Дана Мадиевна', 'f'],
+  ['0512260064', 'Бегайдарова Акмарал Кудабайкызы', 'f'],
   ['0512260065', 'Толемис Меруерт', 'f'],
   ['0512260066', 'Авилсейт Батима', 'f'],
-  ['0512260067', 'Кайсар Айжан', 'f'],
-  ['0512260068', 'Жанабай Айбек', 'm'],
-  ['0512260069', 'Омарова Кенжегуль', 'f'],
-  ['0512260070', 'Жубатхан Жанбота', 'f']
+  ['0512260067', 'Кайсар Айжан Жумабеккызы', 'f'],
+  ['0512260068', 'Жанабай Айбек Аманбекович', 'm'],
+  ['0512260069', 'Омарова Кенжегуль Акмышевна', 'f'],
+  ['0512260070', 'Жубатхан Жанбота Султанкызы', 'f']
   ] }
 ];
 const CERT_STATIC = CERT_BATCHES.flatMap(b => b.people.map(([id, full_name, gender]) => ({
