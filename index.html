@@ -2655,6 +2655,7 @@ section { padding: clamp(60px, 9vw, 140px) 0; position: relative; }
 }
 .vc-text b { font-family: 'Gilroy', sans-serif; font-weight: 700; color: var(--vc-navy); }
 .vc-course { display: block; margin-top: .35cqw; font-family: 'Gilroy', sans-serif; font-weight: 700; font-size: 1.85cqw; line-height: 1.3; color: var(--vc-navy); }
+#vcaCancel[hidden] { display: none; }
 .vc-extra { display: block; margin-top: .3cqw; }
 
 /* ---------- Низ ---------- */
@@ -2779,6 +2780,8 @@ html[lang="kk"] .vc b { font-weight: 700 !important; }
 #vcBulk { display: none; }
 .vca-list { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; }
 .vca-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; }
+.vca-item .admin-actions { max-width: 100%; flex-wrap: wrap; }
+.vca-item-info { max-width: 100%; }
 .vca-item.revoked { opacity: .55; }
 .vca-item-info { min-width: 0; }
 .vca-item-name { color: var(--ivory); font-weight: 500; }
@@ -3859,8 +3862,8 @@ const CERT_I18N = {
       qualification: { f: 'успешно прошла курс повышения квалификации по программе', m: 'успешно прошёл курс повышения квалификации по программе' },
       participation: { f: 'приняла участие в программе', m: 'принял участие в программе' }
     },
-    hours: h => `в объёме <b>${h} академических часов</b>`,
-    period: p => `в период <b>${p}</b>`,
+    hours: h => `Продолжительность — <b>${certHoursRu(h)}</b>`,
+    period: p => `Период обучения — <b>${p}</b>`,
     signName: 'Ольга Иксанова', signRole: 'Директор VELOR Academy',
     no: 'Сертификат №', issued: 'Выдан', verify: 'Проверка по QR', revoked: 'Аннулирован',
     placeholderName: 'Фамилия Имя', placeholderCourse: 'Название программы'
@@ -3874,8 +3877,8 @@ const CERT_I18N = {
       qualification: 'келесі бағдарлама бойынша біліктілікті арттыру курсын сәтті аяқтады:',
       participation: 'келесі бағдарламаға қатысты:'
     },
-    hours: h => `көлемі: <b>${h} академиялық сағат</b>`,
-    period: p => `оқу кезеңі: <b>${p}</b>`,
+    hours: h => `Ұзақтығы — <b>${h} сағат</b>`,
+    period: p => `Оқу кезеңі — <b>${p}</b>`,
     signName: 'Ольга Иксанова', signRole: 'VELOR Academy директоры',
     no: 'Сертификат №', issued: 'Берілген күні', verify: 'QR арқылы тексеру', revoked: 'Жойылды',
     placeholderName: 'Тегі Аты', placeholderCourse: 'Бағдарлама атауы'
@@ -3889,8 +3892,8 @@ const CERT_I18N = {
       qualification: 'has successfully completed the professional development course',
       participation: 'has participated in the programme'
     },
-    hours: h => `totalling <b>${h} academic hours</b>`,
-    period: p => `from <b>${p}</b>`,
+    hours: h => `Duration — <b>${h} hour${Number(h) === 1 ? "" : "s"}</b>`,
+    period: p => `Course dates — <b>${p}</b>`,
     signName: 'Olga Iksanova', signRole: 'Director, VELOR Academy',
     no: 'Certificate No.', issued: 'Issued', verify: 'Verify via QR', revoked: 'Revoked',
     placeholderName: 'Full Name', placeholderCourse: 'Programme title'
@@ -3913,6 +3916,16 @@ const CERT_COURSES = {
   'Hospitality: Front Office, Housekeeping, F&B Service': {
     kz: 'Hospitality: Front Office, Housekeeping, F&B Service', en: 'Hospitality: Front Office, Housekeeping, F&B Service' }
 };
+function certHoursRu(h) {
+  const unit = {one:'час', few:'часа', many:'часов'}[new Intl.PluralRules('ru').select(Number(h))] || 'часа';
+  return h + ' ' + unit;
+}
+function certPeriod(period, lang) {
+  if (period !== '1–15 декабря 2026 года') return period;
+  if (lang === 'en') return '1–15 December 2026';
+  if (lang === 'kz') return '2026 жылғы 1–15 желтоқсан';
+  return period;
+}
 function certCourse(course, lang) {
   if (lang === 'ru' || !course) return course;
   const t = CERT_COURSES[String(course).trim()];
@@ -3952,7 +3965,7 @@ function guessGender(fullName) {
 }
 
 function certDate(iso) {
-  const d = iso ? new Date(iso) : new Date();
+  const d = iso ? new Date(iso + 'T12:00:00') : new Date();
   if (isNaN(d)) return '';
   return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
@@ -4076,9 +4089,14 @@ function certHTML(c, opts = {}) {
   const fullName = lang === 'en' ? certTranslit(c.full_name) : c.full_name;
   let text = `${certEsc(actionText)}<span class="vc-course">${q[0]}${certEsc(course)}${q[1]}</span>`;
   const extra = [];
-  if (c.hours) extra.push(L.hours(certEsc(c.hours)));
-  if (c.period) extra.push(L.period(certEsc(c.period)));
-  if (extra.length) text += `<span class="vc-extra">${extra.join(' ')}</span>`;
+  const decemberGroup = CERT_STATIC.some(row => row.id === c.id);
+  if (c.hours) {
+    const hours = certEsc(c.hours);
+    const academic = {ru: `в объёме <b>${hours} академических часов</b>`, kz: `көлемі: <b>${hours} академиялық сағат</b>`, en: `totalling <b>${hours} academic hours</b>`};
+    extra.push(decemberGroup ? L.hours(hours) : academic[lang]);
+  }
+  if (c.period) extra.push(L.period(certEsc(certPeriod(c.period, lang))));
+  if (extra.length) text += `<span class="vc-extra">${extra.join(' · ')}</span>`;
   return `
   <div class="vc vc-lang-${lang}" data-cert-id="${certEsc(id)}" lang="${lang === 'kz' ? 'kk' : lang}">
     <div class="vc-band">
@@ -4186,7 +4204,7 @@ function printCert(boxEl) {
    Новые сертификаты из админки хранятся в Supabase и дополняют этот список. */
 const CERT_BATCHES = [
   { course: 'Организация и управление гостиничным и ресторанным сервисом', kind: 'qualification',
-     issued_on: '2026-12-05', hours: null, period: null, people: [
+     issued_on: '2026-12-15', hours: 72, period: '1–15 декабря 2026 года', people: [
   ['0512260047', 'Жунусова Алия', 'f'],
   ['0512260048', 'Курманкулова Нуржамал', 'f'],
   ['0512260049', 'Ярдякова Ирина', 'f'],
@@ -4234,10 +4252,14 @@ async function fetchCert(id) {
 async function listCerts() {
   let db = [];
   if (supa) {
-    try {
-      const { data, error } = await supa.from('certificates').select('*').order('created_at', { ascending: false }).limit(500);
-      if (!error) db = data || [];
-    } catch {}
+    const pageSize = 500;
+    for (;;) {
+      const { data, error } = await supa.from('certificates').select('*')
+        .order('created_at', { ascending: false }).order('id').range(db.length, db.length + pageSize - 1);
+      if (error) throw error;
+      db.push(...data);
+      if (data.length < pageSize) break;
+    }
   }
   const ids = new Set(db.map(c => c.id));
   return db.concat(CERT_STATIC.filter(c => !ids.has(c.id)));
@@ -4298,7 +4320,7 @@ function certViewBody() {
       <div><dt>Владелец</dt><dd>${escapeHtml(c.full_name)}</dd></div>
       <div><dt>Программа</dt><dd>${escapeHtml(c.course)}</dd></div>
       <div><dt>Тип</dt><dd>${escapeHtml(k.title)} ${escapeHtml(k.sub)}</dd></div>
-      ${c.hours ? `<div><dt>Объём</dt><dd>${escapeHtml(c.hours)} академических часов</dd></div>` : ''}
+      ${c.hours ? `<div><dt>Продолжительность</dt><dd>${CERT_STATIC.some(row => row.id === c.id) ? certHoursRu(certEsc(c.hours)) : certEsc(c.hours) + ' академических часов'}</dd></div>` : ''}
       ${c.period ? `<div><dt>Период обучения</dt><dd>${escapeHtml(c.period)}</dd></div>` : ''}
       <div><dt>Дата выдачи</dt><dd>${certDate(c.issued_on)}</dd></div>
       <div><dt>Номер</dt><dd class="mono">${escapeHtml(c.id)}</dd></div>
@@ -4364,14 +4386,14 @@ function renderCertAdmin() {
   return `
   <div class="admin-section vca">
     <div class="vca-head">
-      <h3>Генератор сертификатов</h3>
+      <h3 id="vcaTitle">Генератор сертификатов</h3>
       ${certKey() ? '' : '<span class="vca-key-hint">Выпуск новых сертификатов включится после настройки базы (supabase/certificates.sql)</span>'}
     </div>
     <div class="vca-grid">
       <form class="admin-form vca-form" id="vcaForm">
-        <div class="field"><label>ФИО — по одному на строку *</label>
-          <textarea name="names" rows="5" required placeholder="Жунусова Алия Анархановна&#10;Иванов Пётр Сергеевич   0512260048"></textarea>
-          <div class="vca-hint">Свой номер можно указать после ФИО (через Tab или пробел) — иначе номер создастся автоматически. Можно вставить столбцы прямо из Excel.</div></div>
+        <div class="field"><label id="vcaNameLabel" for="vcaNames">ФИО — по одному на строку *</label>
+          <textarea id="vcaNames" name="names" rows="5" required placeholder="Жунусова Алия Анархановна&#10;Иванов Пётр Сергеевич   0512260048"></textarea>
+          <div class="vca-hint" id="vcaHint">Свой номер можно указать после ФИО (через Tab или пробел) — иначе номер создастся автоматически. Можно вставить столбцы прямо из Excel.</div></div>
         <div class="field"><label>Тип сертификата</label>
           <select name="kind">
             <option value="completion">Об окончании курса</option>
@@ -4393,6 +4415,7 @@ function renderCertAdmin() {
         <div class="vca-msg" id="vcaMsg"></div>
         <div style="display:flex; gap:12px; margin-top:8px; flex-wrap:wrap;">
           <button type="submit" class="btn btn-primary" style="padding:12px 22px;">Выпустить</button>
+          <button type="button" id="vcaCancel" hidden class="btn btn-secondary" style="padding:12px 22px;">Отмена</button>
           <button type="button" id="vcaPreviewPrint" class="btn btn-secondary" style="padding:12px 22px;">PDF превью</button>
         </div>
       </form>
@@ -4417,6 +4440,38 @@ function renderCertAdmin() {
     </div>
     <div class="vca-list" id="vcaList"><div class="vca-empty">Загружаем…</div></div>
   </div>`;
+}
+
+function editCertificate(c) {
+  const form = document.getElementById('vcaForm');
+  const submit = form.querySelector('[type=submit]');
+  if (submit.disabled) return;
+  if (form.dataset.editId && c && !confirm('Отменить текущие изменения и открыть другой сертификат?')) return;
+  const hint = document.getElementById('vcaHint');
+  const values = c || form.draft;
+  if (!form.dataset.editId && c) {
+    form.draft = Object.fromEntries(new FormData(form));
+    hint.dataset.original = hint.textContent;
+  }
+  for (const key of ['course','kind','hours','issued_on','period','gender']) {
+    form.elements[key].value = values[key] ?? (key === 'gender' ? 'auto' : '');
+  }
+  form.dataset.editId = c ? c.id : '';
+  form.dataset.status = c ? c.status : 'valid';
+  form.elements.names.value = c ? c.full_name : values.names;
+  form.elements.names.rows = c ? 1 : 5;
+  form.elements.issued_on.required = !!c;
+  document.getElementById('vcaTitle').textContent = c ? 'Редактирование № ' + c.id : 'Генератор сертификатов';
+  document.getElementById('vcaNameLabel').textContent = c ? 'ФИО *' : 'ФИО — по одному на строку *';
+  hint.textContent = c ? 'Номер и QR-код сохранятся. Введите только ФИО одного человека.' : hint.dataset.original;
+  submit.textContent = c ? 'Сохранить изменения' : 'Выпустить';
+  document.getElementById('vcaCancel').hidden = !c;
+  document.getElementById('vcaMsg').textContent = '';
+  updateCertPreview();
+  if (c) {
+    form.elements.names.focus({preventScroll:true});
+    document.getElementById('vcaTitle').scrollIntoView({block:'center'});
+  }
 }
 
 function certFormData(form) {
@@ -4450,7 +4505,7 @@ function updateCertPreview() {
   if (!form || !box) return;
   const { names, ids, base } = certFormData(form);
   const pl = (document.getElementById('vcaLang') || {}).value;
-  box.innerHTML = certHTML(Object.assign({}, base, { id: ids[0] || ('VLR-' + new Date(base.issued_on).getFullYear() + '-PREVIEW'), full_name: names[0] || '' }), { lang: CERT_I18N[pl] ? pl : 'ru' });
+  box.innerHTML = certHTML(Object.assign({}, base, { status: form.dataset.status, id: form.dataset.editId || ids[0] || ('VLR-' + new Date(base.issued_on).getFullYear() + '-PREVIEW'), full_name: names[0] || '' }), { lang: CERT_I18N[pl] ? pl : 'ru' });
 }
 
 function renderCertList() {
@@ -4468,17 +4523,19 @@ function renderCertList() {
         <div class="vca-item-meta"><span class="mono">${escapeHtml(c.id)}</span> · ${certDate(c.issued_on)} · ${escapeHtml(c.course)}</div>
       </div>
       <div class="admin-actions">
+        <button data-a="edit">Редактировать</button>
         <button data-a="open">Открыть</button>
         <button data-a="copy">Ссылка</button>
         ${c._static ? '<span class="vca-tag vca-tag-static">реестр сайта</span>' : `
         <button data-a="status">${c.status === 'revoked' ? 'Восстановить' : 'Аннулировать'}</button>
-        <button data-a="delete" class="danger">Удалить</button>`}
+        ${CERT_STATIC.some(x => x.id === c.id) ? '' : '<button data-a="delete" class="danger">Удалить</button>'}`}
       </div>
     </div>`).join('') : `<div class="vca-empty">${list.length ? 'Ничего не найдено' : 'Пока нет выданных сертификатов'}</div>`;
 
   el.querySelectorAll('.vca-item').forEach(row => {
     const id = row.dataset.cid;
     const c = list.find(x => x.id === id);
+    row.querySelector('[data-a="edit"]').onclick = () => editCertificate(c);
     row.querySelector('[data-a="open"]').onclick = () => window.open(location.pathname + '#cert/' + encodeURIComponent(id), '_blank');
     row.querySelector('[data-a="copy"]').onclick = async (e) => { try { await navigator.clipboard.writeText(certUrl(id)); e.target.textContent = 'Скопировано'; } catch {} };
     if (c._static) return;
@@ -4507,6 +4564,8 @@ async function loadCertList() {
 function initCertAdmin() {
   const form = document.getElementById('vcaForm');
   if (!form) return;
+  const cancel = document.getElementById('vcaCancel');
+  cancel.onclick = () => editCertificate(null);
   form.addEventListener('input', updateCertPreview);
   updateCertPreview();
   document.getElementById('vcaPreviewPrint').onclick = () => printCert(document.getElementById('vcaPreview'));
@@ -4527,7 +4586,45 @@ function initCertAdmin() {
     const btn = form.querySelector('button[type="submit"]');
     const { names, ids, base } = certFormData(form);
     if (!certKey()) { msg.className = 'vca-msg err'; msg.textContent = 'Выпуск заработает после настройки базы: запустите supabase/certificates.sql в Supabase и войдите в админку с паролем, который он покажет.'; return; }
-    if (!names.length || !base.course) return;
+    const editId = form.dataset.editId;
+    if (!names.length || !base.course || (editId && (names.length !== 1 || ids[0]))) {
+      msg.className = 'vca-msg err';
+      msg.textContent = editId ? 'Укажите одно ФИО без номера и название программы.' : 'Укажите ФИО и программу.';
+      return;
+    }
+    if (editId) {
+      const controls = [...form.elements];
+      controls.forEach(el => el.disabled = true);
+      btn.textContent = 'Сохраняем…';
+      try {
+        const result = await certRpc('cert_update', {
+          p_id: editId, p_name: names[0], p_course: base.course, p_hours: base.hours,
+          p_kind: base.kind, p_issued: base.issued_on, p_period: base.period,
+          p_gender: base.gender || guessGender(names[0])
+        });
+        const updated = Array.isArray(result) ? result[0] : result;
+        if (updated?.id !== editId) throw new Error('Не удалось подтвердить сохранение.');
+        CERT_ADMIN.list = CERT_ADMIN.list.map(x => x.id === editId ? updated : x);
+        renderCertList();
+        controls.forEach(el => el.disabled = false);
+        editCertificate(null);
+        msg.className = 'vca-msg ok';
+        msg.textContent = 'Изменения сохранены. Сертификат № ' + editId;
+      } catch (err) {
+        msg.className = 'vca-msg err';
+        msg.textContent = /could not find the function/i.test(err.message)
+          ? 'В Supabase нужно выполнить скрипт cert_update.sql.' : err.message;
+      } finally {
+        controls.forEach(el => el.disabled = false);
+        if (form.dataset.editId) btn.textContent = 'Сохранить изменения';
+      }
+      return;
+    }
+    if (ids.some(id => CERT_STATIC.some(c => c.id === id))) {
+      msg.className = 'vca-msg err';
+      msg.textContent = 'Номер уже есть в реестре. Используйте «Редактировать».';
+      return;
+    }
     btn.disabled = true; const t0 = btn.textContent;
     const issued = [];
     try {
